@@ -34,7 +34,7 @@ const sorted = projects.sort(
     <ul class="flex flex-col gap-6">
       {sorted.map((project) => (
         <li>
-          
+          <a
             href={`/projects/${project.id}`}
             class="group flex flex-col sm:flex-row gap-5 rounded-2xl border border-[var(--color-border)] p-5 transition-all duration-200 hover:border-[var(--color-border-hover)] hover:shadow-md"
           >

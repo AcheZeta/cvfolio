@@ -1,50 +1,602 @@
 ---
 import { getCollection, getEntry, render } from 'astro:content';
-import Container from '@/components/Container.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import WorkExperience from '@/components/ui/WorkExperience.astro';
+import Chip from '@/components/ui/Chip.astro';
+import { DEFAULT_CONFIGURATION } from '@/lib/constants';
 import { sortJobsByDate } from '@/lib/utils';
 
+/* ─── Content from MDX ─────────────────────────── */
 const aboutEntry = await getEntry('pages', 'about');
 if (!aboutEntry) {
   throw new Error('No se encontró la página about');
 }
-const entry = aboutEntry;
-const { Content } = await render(entry);
+const { Content } = await render(aboutEntry);
 
-// Obtener datos dinámicos
+/* ─── Dynamic data ─────────────────────────────── */
 const jobs = await getCollection('jobs');
 const sortedJobs = sortJobsByDate(jobs);
+
+const { name: authorName, email: authorEmail } = DEFAULT_CONFIGURATION.author;
+
+/* ─── Section data (single source of truth) ────── */
+
+type ComunidadItem = {
+  icon: string;
+  nombre: string;
+  desc: string;
+};
+
+const comunidad: ComunidadItem[] = [
+  { icon: '🌱', nombre: 'Technolatinas', desc: 'Comunidad de mujeres en tecnología.' },
+  { icon: '⛺', nombre: 'Scouts', desc: 'Comunidad e impacto.' },
+  { icon: '🤲', nombre: 'Voluntarios México', desc: 'Campus Party, EGS México.' },
+  { icon: '♿', nombre: 'Accesibilidad', desc: 'Tecnología más inclusiva.' },
+];
+
+const areas: string[] = [
+  'UX Writing', 'Estrategia', 'Producto', 'Investigación',
+  'Accesibilidad', 'Diseño', 'IA Aplicada', 'Frontend',
+];
+
+type FotoItem = {
+  src: string;
+  alt: string;
+  caption: string;
+  rotate: number;
+  align: 'left' | 'center' | 'right';
+};
+
+const fotos: FotoItem[] = [
+  { src: '/about/foto-charla.svg',       alt: 'Hame dando una charla',         caption: 'Dando charlas 🗣️',          rotate: 2.5,  align: 'center' },
+  { src: '/about/foto-comunidad.svg',    alt: 'Hame con la comunidad',          caption: 'Technolatinas 🌱',           rotate: -3,   align: 'left'   },
+  { src: '/about/foto-evento.svg',       alt: 'Hame en un evento tech',         caption: 'En eventos tech 💻',         rotate: 1.5,  align: 'right'  },
+  { src: '/about/foto-garibaldi.svg',    alt: 'Garibaldi, el gato de Hame',     caption: 'Mi jefe supremo 🐱',         rotate: -2,   align: 'center' },
+  { src: '/about/foto-voluntariado.svg', alt: 'Hame en un proyecto de impacto', caption: 'Proyectos con impacto 🌿',   rotate: 3.5,  align: 'left'   },
+];
+
+const decoIcons = ['☕', '✏️', '⌨️', '🖱️'];
+
+/* ─── Alignment map for polaroid positioning ───── */
+const alignMap: Record<FotoItem['align'], string> = {
+  left: 'flex-start',
+  center: 'center',
+  right: 'flex-end',
+};
 ---
 
-<BaseLayout seo={entry.data.seo}>
-  <!-- About Content -->
-  {
-    Content && (
-      <article class="flex flex-col gap-6">
-        <div class="flex items-center">
-          <h1 class="font-editorial text-4xl md:text-5xl font-semibold text-headings">
-            Quién soy
-          </h1>
-        </div>
-        <div class="prose dark:prose-invert max-w-none">
+<BaseLayout seo={aboutEntry.data.seo}>
+  <!-- ═══ TWO-COLUMN WRAPPER ═══ -->
+  <div class="about-page">
+
+    <!-- ─── LEFT COLUMN — Narrative ─── -->
+    <div id="col-left" class="about-col-left">
+
+      <!-- 1. Header -->
+      <section class="about-section-block">
+        <span class="about-label">Sobre mí</span>
+        <h1 class="about-h1">Hola, soy {authorName.split(' ')[0]} 👋</h1>
+        <p class="about-intro">
+          Exploro el mundo y aplico la tecnología para hacerlo más accesible.
+          Creo que pequeños cambios pueden tener grandes impactos.
+        </p>
+      </section>
+
+      <!-- Mobile: foto 1 intercalada -->
+      <div class="about-mobile-photo" style={`justify-content: ${alignMap[fotos[0].align]};`}>
+        <figure class="polaroid" style={`--rotate: ${fotos[0].rotate}deg;`}>
+          <img src={fotos[0].src} alt={fotos[0].alt} loading="lazy" />
+          <figcaption>{fotos[0].caption}</figcaption>
+        </figure>
+      </div>
+
+      <!-- 2. Mi historia (MDX content) -->
+      <section class="about-section-block">
+        <span class="about-label">Mi historia</span>
+        <div class="about-prose prose max-w-none">
           <Content />
         </div>
-      </article>
-    )
-  }
+      </section>
 
-  <!-- Experiencia -->
-  {
-    sortedJobs.length > 0 && (
-      <div class="flex flex-col gap-5">
-        <span class="text-headings">Experiencia Profesional</span>
-        <ul class="flex flex-col gap-8">
-          {sortedJobs.map((job) => (
-            <WorkExperience entry={job} />
+      <!-- Mobile: foto 2 intercalada -->
+      <div class="about-mobile-photo" style={`justify-content: ${alignMap[fotos[1].align]};`}>
+        <figure class="polaroid" style={`--rotate: ${fotos[1].rotate}deg;`}>
+          <img src={fotos[1].src} alt={fotos[1].alt} loading="lazy" />
+          <figcaption>{fotos[1].caption}</figcaption>
+        </figure>
+      </div>
+
+      <!-- 3. Cita destacada -->
+      <section class="about-section-block">
+        <blockquote class="about-quote">
+          <span class="about-quote-mark" aria-hidden="true">"</span>
+          <p>No hay un mundo especial para niños especiales, todos compartimos este mundo.</p>
+          <cite>— Sol Suárez</cite>
+        </blockquote>
+      </section>
+
+      <!-- Mobile: foto 3 intercalada -->
+      <div class="about-mobile-photo" style={`justify-content: ${alignMap[fotos[2].align]};`}>
+        <figure class="polaroid" style={`--rotate: ${fotos[2].rotate}deg;`}>
+          <img src={fotos[2].src} alt={fotos[2].alt} loading="lazy" />
+          <figcaption>{fotos[2].caption}</figcaption>
+        </figure>
+      </div>
+
+      <!-- 4. Comunidad y voluntariado -->
+      <section class="about-section-block">
+        <span class="about-label">Comunidad y voluntariado</span>
+        <p class="about-intro">
+          Muchas personas me tendieron la mano. Por eso sigo devolviendo.
+        </p>
+        <ul class="about-comunidad-list">
+          {comunidad.map((item) => (
+            <li class="about-comunidad-item">
+              <span class="about-comunidad-icon" aria-hidden="true">{item.icon}</span>
+              <div>
+                <strong>{item.nombre}</strong>
+                <span class="about-comunidad-desc">{item.desc}</span>
+              </div>
+            </li>
           ))}
         </ul>
+      </section>
+
+      <!-- Mobile: foto 4 intercalada -->
+      <div class="about-mobile-photo" style={`justify-content: ${alignMap[fotos[3].align]};`}>
+        <figure class="polaroid" style={`--rotate: ${fotos[3].rotate}deg;`}>
+          <img src={fotos[3].src} alt={fotos[3].alt} loading="lazy" />
+          <figcaption>{fotos[3].caption}</figcaption>
+        </figure>
       </div>
-    )
-  }
+
+      <!-- 5. Áreas de interés -->
+      <section class="about-section-block">
+        <span class="about-label">Áreas de interés</span>
+        <div class="about-chips">
+          {areas.map((area) => (
+            <Chip label={area} />
+          ))}
+        </div>
+      </section>
+
+      <!-- Mobile: foto 5 intercalada -->
+      <div class="about-mobile-photo" style={`justify-content: ${alignMap[fotos[4].align]};`}>
+        <figure class="polaroid" style={`--rotate: ${fotos[4].rotate}deg;`}>
+          <img src={fotos[4].src} alt={fotos[4].alt} loading="lazy" />
+          <figcaption>{fotos[4].caption}</figcaption>
+        </figure>
+      </div>
+
+      <!-- 6. CTA final -->
+      <section class="about-section-block">
+        <div class="about-cta-card">
+          <h2 class="about-cta-title">¿Tomamos un café virtual? ☕</h2>
+          <p class="about-cta-text">
+            Siempre estoy abierta a conversar sobre producto digital, UX writing,
+            educación, tecnología o proyectos con impacto social.
+          </p>
+          <a href={`mailto:${authorEmail}`} class="about-cta-btn">
+            ✉ Escríbeme
+          </a>
+        </div>
+      </section>
+    </div>
+
+    <!-- ─── RIGHT COLUMN — Polaroid gallery ─── -->
+    <div id="col-right" class="about-col-right">
+      {fotos.map((foto, i) => (
+        <>
+          {/* Decorative icons between photo 2 and 3 */}
+          {i === 2 && (
+            <div class="about-deco-row" aria-hidden="true">
+              {decoIcons.map((icon) => (
+                <span class="about-deco-icon">{icon}</span>
+              ))}
+            </div>
+          )}
+          <div class="about-photo-wrap" style={`justify-content: ${alignMap[foto.align]};`}>
+            <figure class="polaroid" style={`--rotate: ${foto.rotate}deg;`}>
+              <img src={foto.src} alt={foto.alt} loading="lazy" />
+              <figcaption>{foto.caption}</figcaption>
+            </figure>
+          </div>
+        </>
+      ))}
+    </div>
+  </div>
+
+  <!-- ═══ WORK EXPERIENCE — Below two-column layout ═══ -->
+  {sortedJobs.length > 0 && (
+    <section class="about-experience">
+      <span class="about-label">Experiencia Profesional</span>
+      <ul class="about-experience-list">
+        {sortedJobs.map((job) => (
+          <WorkExperience entry={job} />
+        ))}
+      </ul>
+    </section>
+  )}
 </BaseLayout>
+
+<!-- ═══ ASYMMETRIC SCROLL SCRIPT ═══ -->
+<script>
+  const initScroll = () => {
+    const left = document.getElementById('col-left');
+    const right = document.getElementById('col-right');
+    if (!left || !right) return;
+
+    let isSyncing = false;
+
+    left.addEventListener('scroll', () => {
+      if (isSyncing) return;
+      isSyncing = true;
+      const maxLeft = left.scrollHeight - left.clientHeight;
+      const maxRight = right.scrollHeight - right.clientHeight;
+      if (maxLeft > 0 && maxRight > 0) {
+        const ratio = left.scrollTop / maxLeft;
+        right.scrollTop = ratio * maxRight * 0.55;
+      }
+      requestAnimationFrame(() => { isSyncing = false; });
+    });
+  };
+
+  document.addEventListener('astro:page-load', initScroll);
+  document.addEventListener('astro:after-swap', initScroll);
+</script>
+
+<!-- ═══ SCOPED STYLES ═══ -->
+<style>
+  /* ─── TWO-COLUMN LAYOUT ──────────────────────── */
+  .about-page {
+    display: flex;
+    gap: 0;
+    height: calc(100vh - 64px);
+    /* Subtract header/sidebar padding from .main-content */
+    margin: -32px -36px;
+    /* Bleed into main-content padding */
+  }
+
+  .about-col-left {
+    flex: 0 0 60%;
+    overflow-y: auto;
+    padding: 48px 40px 64px 40px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-lavender) transparent;
+  }
+
+  .about-col-right {
+    flex: 0 0 40%;
+    overflow-y: auto;
+    padding: 48px 40px 64px 24px;
+    border-left: 1px solid rgba(26, 15, 46, 0.08);
+    scrollbar-width: none;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+
+  .about-col-right::-webkit-scrollbar {
+    display: none;
+  }
+
+  .about-col-left::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  .about-col-left::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .about-col-left::-webkit-scrollbar-thumb {
+    background-color: var(--color-lavender);
+    border-radius: 4px;
+  }
+
+  /* ─── SECTION BLOCKS ─────────────────────────── */
+  .about-section-block {
+    padding: 32px 0;
+    border-top: 1px solid rgba(26, 15, 46, 0.08);
+  }
+
+  .about-section-block:first-child {
+    border-top: none;
+    padding-top: 0;
+  }
+
+  /* ─── LABELS ─────────────────────────────────── */
+  .about-label {
+    display: block;
+    font-family: var(--font-body);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-tangerine);
+    margin-bottom: 16px;
+  }
+
+  /* ─── HEADING ────────────────────────────────── */
+  .about-h1 {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+    line-height: 1.12;
+    color: var(--color-dark);
+    margin: 0 0 16px 0;
+  }
+
+  /* ─── INTRO PARAGRAPH ────────────────────────── */
+  .about-intro {
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.75;
+    color: var(--brand-fg-muted);
+    margin: 0;
+  }
+
+  /* ─── PROSE (MDX content) ────────────────────── */
+  .about-prose {
+    font-family: var(--font-body);
+    color: var(--color-dark-text);
+    line-height: 1.75;
+  }
+
+  .about-prose :global(h2) {
+    font-family: var(--font-heading);
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--color-dark);
+    margin-top: 24px;
+    margin-bottom: 12px;
+  }
+
+  .about-prose :global(p) {
+    margin-bottom: 12px;
+  }
+
+  .about-prose :global(hr) {
+    border: none;
+    border-top: 1px solid rgba(26, 15, 46, 0.08);
+    margin: 24px 0;
+  }
+
+  /* ─── QUOTE ──────────────────────────────────── */
+  .about-quote {
+    position: relative;
+    background-color: var(--color-lavender);
+    border-radius: 12px;
+    padding: 32px 32px 24px 32px;
+    margin: 0;
+    border: none;
+  }
+
+  .about-quote-mark {
+    position: absolute;
+    top: 8px;
+    left: 16px;
+    font-size: 80px;
+    line-height: 1;
+    font-family: var(--font-heading);
+    color: var(--color-dark-text);
+    opacity: 0.12;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .about-quote p {
+    font-family: var(--font-body);
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: var(--color-dark-text);
+    margin: 0 0 12px 0;
+    font-style: italic;
+    position: relative;
+    z-index: 1;
+  }
+
+  .about-quote cite {
+    display: block;
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    font-style: normal;
+    font-weight: 600;
+    color: var(--color-dark-text);
+    opacity: 0.7;
+  }
+
+  /* ─── COMMUNITY LIST ─────────────────────────── */
+  .about-comunidad-list {
+    list-style: none;
+    padding: 0;
+    margin: 20px 0 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .about-comunidad-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .about-comunidad-icon {
+    font-size: 1.5rem;
+    line-height: 1;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .about-comunidad-item strong {
+    display: block;
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 0.9375rem;
+    color: var(--color-dark);
+  }
+
+  .about-comunidad-desc {
+    display: block;
+    font-family: var(--font-body);
+    font-size: 0.8125rem;
+    color: var(--brand-fg-muted);
+    line-height: 1.5;
+  }
+
+  /* ─── CHIPS ──────────────────────────────────── */
+  .about-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* ─── CTA CARD ───────────────────────────────── */
+  .about-cta-card {
+    background-color: var(--color-lavender);
+    border-radius: 12px;
+    padding: 32px;
+  }
+
+  .about-cta-title {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 1.25rem;
+    color: var(--color-dark);
+    margin: 0 0 12px 0;
+  }
+
+  .about-cta-text {
+    font-family: var(--font-body);
+    font-size: 0.9375rem;
+    line-height: 1.7;
+    color: var(--color-dark-text);
+    margin: 0 0 20px 0;
+  }
+
+  .about-cta-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 24px;
+    border-radius: 9999px;
+    background-color: var(--color-dark);
+    color: var(--color-bg);
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .about-cta-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 24px rgba(26, 15, 46, 0.2);
+  }
+
+  /* ─── POLAROID PHOTOS ────────────────────────── */
+  .about-photo-wrap {
+    display: flex;
+  }
+
+  .polaroid {
+    background: #fff;
+    padding: 8px 8px 28px 8px;
+    border-radius: 4px;
+    box-shadow: 2px 4px 12px rgba(26, 15, 46, 0.12);
+    transform: rotate(var(--rotate, 0deg));
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    max-width: 280px;
+    cursor: default;
+  }
+
+  .polaroid:hover {
+    transform: rotate(0deg) scale(1.03);
+    box-shadow: 4px 8px 20px rgba(26, 15, 46, 0.18);
+  }
+
+  .polaroid img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 2px;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+  }
+
+  .polaroid figcaption {
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    color: var(--brand-fg-muted);
+    text-align: center;
+    margin-top: 10px;
+    font-weight: 500;
+  }
+
+  /* ─── DECORATIVE ICONS ROW ───────────────────── */
+  .about-deco-row {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    padding: 8px 0;
+  }
+
+  .about-deco-icon {
+    font-size: 1.5rem;
+    opacity: 0.3;
+  }
+
+  /* ─── MOBILE INTERLEAVED PHOTOS ──────────────── */
+  .about-mobile-photo {
+    display: none;
+  }
+
+  /* ─── EXPERIENCE SECTION (below two-col) ─────── */
+  .about-experience {
+    padding: 48px 40px;
+    border-top: 1px solid rgba(26, 15, 46, 0.08);
+    max-width: 720px;
+  }
+
+  .about-experience-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  /* ─── RESPONSIVE — MOBILE ────────────────────── */
+  @media (max-width: 768px) {
+    .about-page {
+      flex-direction: column;
+      height: auto;
+      margin: 0;
+    }
+
+    .about-col-left {
+      flex: none;
+      overflow-y: visible;
+      padding: 24px 0;
+    }
+
+    .about-col-right {
+      display: none;
+      /* Gallery hidden — photos appear interleaved via .about-mobile-photo */
+    }
+
+    .about-mobile-photo {
+      display: flex;
+      padding: 8px 0 16px;
+    }
+
+    .about-mobile-photo .polaroid {
+      max-width: 220px;
+    }
+
+    .about-experience {
+      padding: 32px 0;
+    }
+  }
+</style>
