@@ -6,7 +6,7 @@ import sitemap from '@astrojs/sitemap';
 import { remarkReadingTime } from './src/lib/remark.mjs';
 
 export default defineConfig({
-  site: 'https://hameelizalde.com',
+  site: 'https://www.hameelizalde.com',
   markdown: {
     remarkPlugins: [remarkReadingTime],
     shikiConfig: {

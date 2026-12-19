@@ -43,6 +43,6 @@ export const DEFAULT_CONFIGURATION: DefaultConfigurationType = {
     twitter: {
       creator: '@ache_zeta',
     },
-    robots: 'noindex, nofollow',
+    robots: 'index, follow',
   }
 };
